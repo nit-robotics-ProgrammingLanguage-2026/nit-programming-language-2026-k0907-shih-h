@@ -1,30 +1,65 @@
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-#include <ctype.h>
 
-int is_palindrome(char str[]);
+#define LINE_BUF_SIZE 128
+
+int is_palindrome(const char *text)
+{
+    int left = 0;
+    int right = (int)strlen(text) - 1;
+
+    while (left < right)
+    {
+        while (left < right && !isalnum((unsigned char)text[left]))
+        {
+            left++;
+        }
+        while (left < right && !isalnum((unsigned char)text[right]))
+        {
+            right--;
+        }
+
+        if (left < right)
+        {
+            unsigned char left_ch = (unsigned char)tolower((unsigned char)text[left]);
+            unsigned char right_ch = (unsigned char)tolower((unsigned char)text[right]);
+            if (left_ch != right_ch)
+            {
+                return 0;
+            }
+            left++;
+            right--;
+        }
+    }
+
+    return 1;
+}
 
 int main(void)
 {
-    char str[100];
-    if (fgets(str, sizeof(str), stdin) != NULL)
-    {
-        // 改行文字を除去
-        str[strcspn(str, "\r\n")] = '\0';
-        if (is_palindrome(str))
-        {
-            printf("OK");
-        }
-        else
-        {
-            printf("NG");
-        }
-    }
-    return 0;
-}
+    char line[LINE_BUF_SIZE];
 
-int is_palindrome(char str[])
-{
-    /* TODO: 大文字小文字同一視・英数字以外無視の回文判定 */
+    if (fgets(line, sizeof(line), stdin) == NULL)
+    {
+        return 1;
+    }
+
+    size_t len = strlen(line);
+    while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r'))
+    {
+        line[len - 1] = '\0';
+        len--;
+    }
+
+    if (is_palindrome(line))
+    {
+        printf("OK");
+    }
+    else
+    {
+        printf("NG");
+    }
+
     return 0;
 }
